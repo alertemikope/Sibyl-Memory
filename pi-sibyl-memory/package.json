@@ -1,0 +1,27 @@
+{
+  "name": "@alertemikope/pi-sibyl-memory",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Native Pi lifecycle bridge for a local Sibyl Memory database.",
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ]
+  },
+  "scripts": {
+    "check": "npm run typecheck && npm test && npm run test:python",
+    "test": "node --test --experimental-strip-types index.test.ts",
+    "test:python": "PYTHONPATH=../sibyl-memory-client/src /opt/homebrew/bin/python3 -m unittest -v test_sibyl_bridge.py",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-ai": "^0.81.1",
+    "@earendil-works/pi-coding-agent": "^0.81.1",
+    "@types/node": "^25.0.0",
+    "typescript": "^5.9.3"
+  }
+}

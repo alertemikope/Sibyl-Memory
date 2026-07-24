@@ -27,6 +27,8 @@ def test_local_uncapped_env_bypasses_free_tier_cap(
     )
 
     gate.check(proposed_delta_bytes=10 * 1024 * 1024)
+    gate.check_total(60 * 1024 * 1024)
+    gate.check_total_local(60 * 1024 * 1024)
 
     assert server_calls == []
 

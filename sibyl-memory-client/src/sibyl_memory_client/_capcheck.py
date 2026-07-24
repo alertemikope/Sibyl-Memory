@@ -552,6 +552,9 @@ class CapGate:
         rather than current + estimate, expressed as a zero-delta refresh so all
         the size comparisons in _refresh_and_check operate on it directly.
         """
+        if _local_uncapped_enabled():
+            return
+
         cached = self._cache.load()
         if cached and cached.is_fresh and cached.account_id == self.account_id:
             if cached.cap_bytes is None:
@@ -599,6 +602,9 @@ class CapGate:
         pre-write check() already established (via _effective_cap_local). Raises
         CapExceededError if over, so the surrounding transaction rolls back.
         """
+        if _local_uncapped_enabled():
+            return
+
         cap = self._effective_cap_local()
         if cap is None or total_size_bytes <= cap:
             return
