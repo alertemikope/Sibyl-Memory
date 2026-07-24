@@ -539,11 +539,11 @@ export default function piSibylMemory(pi: ExtensionAPI) {
   });
 
   pi.on("session_shutdown", async () => {
-    if (recentTurns.length > 0) {
-      const batch = recentTurns;
-      recentTurns = [];
-      scheduleExtraction(batch);
-    }
+    // Do not distill a short leftover batch. The local 4B model can mistake a
+    // one-off command for a durable procedure when it lacks repeated context.
+    // Raw turns are already persisted deterministically, so skipping a short
+    // extraction loses no source information.
+    recentTurns = [];
     await Promise.allSettled([...pendingExtractions]);
     generation += 1;
   });

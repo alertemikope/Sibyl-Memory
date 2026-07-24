@@ -12,7 +12,7 @@ generic MCP integrations do not provide:
 - explicit `sibyl_search`, `sibyl_recall`, `sibyl_remember`, and `sibyl_state`
   tools;
 - optional durable-fact extraction through a local OMLX OpenAI-compatible
-  endpoint.
+  endpoint, only after a complete multi-turn batch.
 
 Stored memory is treated as untrusted historical data. It is fenced in the
 system prompt and never allowed to replace current instructions. Common secret
