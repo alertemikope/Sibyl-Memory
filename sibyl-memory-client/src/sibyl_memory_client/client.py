@@ -569,6 +569,18 @@ def _relaxed_query_strings(query: str):
 _MAX_BODY_BYTES = 1024 * 1024  # 1 MiB per single memory value
 
 
+def _local_uncapped_enabled() -> bool:
+    """Return whether this self-hosted fork should bypass product caps."""
+    import os
+
+    return os.getenv("SIBYL_MEMORY_LOCAL_UNCAPPED", "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+
+
 def _check_json(payload: Any, field: str = "body") -> str:
     """Validate that payload is JSON-serializable, return the encoded string."""
     try:
@@ -579,7 +591,7 @@ def _check_json(payload: Any, field: str = "body") -> str:
             recovery=f"Pass a dict, list, or JSON primitive as {field}.",
         ) from e
     size = len(encoded.encode("utf-8"))
-    if size > _MAX_BODY_BYTES:
+    if size > _MAX_BODY_BYTES and not _local_uncapped_enabled():
         raise ValidationError(
             f"{field} is too large ({size // 1024} KB; max "
             f"{_MAX_BODY_BYTES // 1024} KB per value).",

@@ -101,6 +101,21 @@ CHECK_WRITE_RETRY_BACKOFF = 0.4  # seconds, exponential: 0.4, 0.8
 FAIL_OPEN_CEILING_MULT = 4
 
 
+def _local_uncapped_enabled() -> bool:
+    """Return whether this self-hosted fork should bypass product caps.
+
+    The bypass is deliberately opt-in and process-local. Upstream behavior
+    remains unchanged unless ``SIBYL_MEMORY_LOCAL_UNCAPPED`` is explicitly
+    enabled by the operator.
+    """
+    return os.getenv("SIBYL_MEMORY_LOCAL_UNCAPPED", "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+
+
 # ----------------------------------------------------------------------
 # Cache
 # ----------------------------------------------------------------------
@@ -478,6 +493,9 @@ class CapGate:
     def check(self, proposed_delta_bytes: int = 0) -> None:
         """Verify that the proposed write is permitted. Raises
         CapExceededError if not."""
+        if _local_uncapped_enabled():
+            return
+
         # Fast path 1: locally hinted as paid AND we have a fresh cache
         # that agrees → allow without network.
         cached = self._cache.load()
